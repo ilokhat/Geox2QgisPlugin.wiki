@@ -4,7 +4,7 @@ Pour se faire, on procédera en plusieurs étapes :
 * En faire un Un Jar exécutable
 * Écrire un plugin Qgis qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans Qgis
 
-## Côté Java
+# Côté Java
  Pour les besoins du tutoriel, le traitement que l'on va lancer est l'équarissage de polygones (code disponible dans cartagen).
  
  Ce programme prendra en entrée le chemin d'un shapefile de polygones, ainsi qu'un fichier de paramètres pour l'équarissage (sous forme `param=valeur`), et produira en sortie un shapefile de résultats, i.e des polygones équarris.
@@ -30,7 +30,9 @@ Pour se faire, on procédera en plusieurs étapes :
 
  On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
 
- ## Plugin Qgis
+ # Plugin Qgis
+
+ ## Plugin Builder
 
  Pour créer facilement un template de plugin, on se basera sur l'utilisation du plugin "Plugin Builder" de Qgis :
  
@@ -52,3 +54,16 @@ Pour se faire, on procédera en plusieurs étapes :
 <img src="images/assistant_plugin6.png" width=500 />
 
 <img src="images/assistant_plugin7.png" width=500 />
+
+À la fin de cet assistant on a donc un template de plugin qui a été créé dans notre répertoire de plugins (par exemple ici, sous une machine Linux, dans `/home/imran/.qgis2/python/plugins`), et qu'on va compléter.
+
+## Code python
+
+Le répertoire de notre embryon de plugin ressemble à :
+
+<img src="images/plugin_files.png" width=700 />
+
+
+Les deux fichiers qui vont nous intéresser sont le fichier python correspondant au module de notre plugin (dans cet exemple il s'appelle `polygon_squarer.py`), ainsi que le fichier correspondant ayant une extension en `.ui` (ici `polygon_squarer_dialog_base.ui`), qui décrit l'interface visuelle du plugin.
+
+Ce fichier `.ui` s'ouvre avec le programme QT Designer, depuis lequel nous pourrons ajouter des éléments d'interface :
