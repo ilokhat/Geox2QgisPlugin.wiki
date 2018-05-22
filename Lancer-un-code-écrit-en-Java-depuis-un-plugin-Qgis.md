@@ -28,4 +28,27 @@ Pour se faire, on procédera en plusieurs étapes :
  <img src="images/eclipse_warning.png" width=250 />
  <img src="images/eclipse_warning2.png" width=250 />
 
- On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar monprogramme.jar param1 param2`.
+ On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
+
+ ## Plugin Qgis
+
+ Pour créer facilement un template de plugin, on se basera sur l'utilisation du plugin "Plugin Builder" de Qgis :
+ 
+ <img src="images/plugin_builder.png" width=500 />
+
+ En lançant ce plugin, on a un assistant qui nous permet de remplir des champs correspondant à notre futur plugin (nom de classe, module, auteur, etc..). 
+ L'assistant est relativement explicite, et, moyennant des différences dues aux versions utilisées du plugin, on aura une succession d'écran ressemblant à :
+
+ <img src="images/assistant_plugin.png" width=500 />
+
+<img src="images/assistant_plugin2.png" width=500 />
+
+<img src="images/assistant_plugin3.png" width=500 />
+
+<img src="images/assistant_plugin4.png" width=500 />
+
+<img src="images/assistant_plugin5.png" width=500 />
+
+<img src="images/assistant_plugin6.png" width=500 />
+
+<img src="images/assistant_plugin7.png" width=500 />
