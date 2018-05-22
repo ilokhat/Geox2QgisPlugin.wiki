@@ -10,3 +10,13 @@ Pour se faire, on procédera en plusieurs étapes :
  Ce programme prendra en entrée le chemin d'un shapefile de polygones, ainsi qu'un fichier de paramètres pour l'équarissage (sous forme `param=valeur`), et produira en sortie un shapefile de résultats, i.e des polygones équarris.
 
  Le code est celui correspondant à celui disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
+
+ On peut créer un jar exécutable très simplement, directement depuis Eclipse. 
+
+ On commencera par exécuter le programme depuis Eclipse (ce qui aura pour effet d'afficher un message indiquant qu''il manque comme paramètres le fichier de configuration et le shapefile en entrée dans notre cas, mais ce n'est pas important), afin que ce dernier ait une configuration d'exécution déja disponible pour le programme.
+ 
+ Puis en faisant un click droit sur notre projet, puis "Export", on sélectionne `Java > Runnable JAR File`.
+
+ Apès avoir fait Next, on choisit le "launch configuration" correspondant à notre précédente exécution. Puis on indique un chemin pour le JAR qui va être généré, et  on choisit "Extract required libraries into generated JAR" pour la partie "Library handling". On termine en cliquant sur Finish.
+ 
+ Eclipse affichera deux fenêtres pour indiquer qu'on doit faire attention aux licences des librairies qu'on a embarqué, et que le processus a généré des warnings, on fait OK aux deux...
