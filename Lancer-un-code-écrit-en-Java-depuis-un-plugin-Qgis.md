@@ -9,4 +9,4 @@ Pour se faire, on procédera en plusieurs étapes :
  
  Ce programme prendra en entrée le chemin d'un shapefile de polygones, ainsi qu'un fichier de paramètres pour l'équarissage (sous forme `param=valeur`), et produira en sortie un shapefile de résultats, i.e des polygones équarris.
 
- Le code est celui correspondant au dépôt.
+ Le code est celui correspondant à celui disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
