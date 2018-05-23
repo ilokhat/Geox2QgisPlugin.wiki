@@ -1,8 +1,8 @@
-Le but de ce tutoriel est de proposer une manière de lancer un traitement codé dans GeOxygene depuis Qgis.
+Le but de ce tutoriel est de proposer une manière de lancer un traitement codé dans GeOxygene depuis QGIS.
 Pour se faire, on procédera en plusieurs étapes : 
 * Coder la partie Java en faisant en sorte que l'application prenne en entrée un fichier pour lire ses paramètres, et la source en entrée (pour l'exemple, ce sera un shapefile)
 * En faire un Jar exécutable
-* Écrire un plugin Qgis qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans Qgis
+* Écrire un plugin QGIS qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans QGIS
 
 # Côté Java
  Pour les besoins du tutoriel, le traitement que l'on va lancer est l'équarissage de polygones (code disponible dans cartagen).
@@ -30,11 +30,11 @@ Pour se faire, on procédera en plusieurs étapes :
 
  On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
 
- # Plugin Qgis
+ # Plugin QGIS
 
  ## Plugin Builder
 
- Pour créer facilement un template de plugin, on se basera sur l'utilisation du plugin "Plugin Builder" de Qgis :
+ Pour créer facilement un template de plugin, on se basera sur l'utilisation du plugin "Plugin Builder" de QGIS :
  
  <img src="images/plugin_builder.png" width=500 />
 
@@ -67,7 +67,7 @@ Les deux fichiers qui vont nous intéresser sont le fichier python correspondant
 
 Ce fichier `.ui` s'ouvre avec le programme QT Designer, que nous utiliserons pour ajouter des éléments d'interface.
 
-En l'occurence on va ajouter une liste répertoriant les couches ouvertes dans Qgis, et un bouton pour choisir le chemin vers le fichier de paramètres.
+En l'occurence on va ajouter une liste répertoriant les couches ouvertes dans QGIS, et un bouton pour choisir le chemin vers le fichier de paramètres.
 Il suffit de "drag 'n drop" les éléments que l'on souhaite ajouter dans l'interface, ici, une *comboBox*, un champs de texte *lineEdit*, un élément *pushButton*, et des *label*.
 
 <img src="images/qt_designer.png" width=700 />
@@ -75,3 +75,100 @@ Il suffit de "drag 'n drop" les éléments que l'on souhaite ajouter dans l'inte
 On notera pour les éléments sur lesquels il y aura à gérer une interaction (comme le *pushButton* ou la *comboBox*), l'*objectName* associé.
 
 ## Code python
+
+On ajoutera notre propre code au fichier `polygon_squarer.py`.
+
+Tout d'abord une méthode pour ouvrir une boîte de dialoque permettant de choisir le fichier de paramètres, et de remplir le champs de texte adjacent avec le chemin de ce fichier :
+
+```python
+def select_output_file(self):
+    filename = QFileDialog.getOpenFileName(self.dlg, "Select conf file ","", '*.conf')
+    self.dlg.lineEdit.setText(filename)
+```
+
+En n'oubliant pas d'ajouter *QFileDialog* aux imports en début de fichier 
+```python
+from PyQt4.QtGui import QAction, QIcon, QFileDialog
+```
+
+Puis dans la méthode existante `initGui`, on ajoutera un bout de code pour effacer le champs de texte, et ajouter au boutton le comportement que l'on vient de définir. On manipule ces composants graphique avec leur  *objectName*.
+```python
+def initGui(self):
+    """Create the menu entries and toolbar icons inside the QGIS GUI."""
+
+    icon_path = ':/plugins/JavaLauncherTemplate/icon.png'
+    self.add_action(
+        icon_path,
+        text=self.tr(u'PolygonSquarerLS'),
+        callback=self.run,
+        parent=self.iface.mainWindow())
+        # Ajout ici
+        self.dlg.lineEdit.clear()
+        self.dlg.pushButton.clicked.connect(self.select_output_file)
+```
+
+On va ensuite ajouter une méthode pour mettre à jour la *comboBox* avec la liste des layers ouverts dans QGIS :
+```python
+def getLayers(self):
+    layers = self.iface.legendInterface().layers()
+    layer_list = []
+    for layer in layers:
+        layer_list.append(layer.name())
+    self.dlg.comboBox.addItems(layer_list)
+    return layers
+```
+
+Méthode qui sera appelée dans le `run` avnt d'afficher la boîte de dialogue :
+```python
+    def run(self):
+        """Run method that performs all the real work"""
+        # show the dialog
+        layers = self.getLayers()
+        self.dlg.show()
+        # ....
+        # ....
+        # ....
+```
+
+Le coeur de la manoeuvre, consistera à appeler l'interpréteur Java avec les bons paramètres pour lancer le jar exécutable que l'on avait généré auparavant, i.e. quelque chose comme :
+```sh
+java -jar polysquarer.jar /path/to/param.conf /path/to/polygonLayer.shp
+```
+
+On écrit une méthode pour construire cette ligne (on suppose que `java` est dans le `PATH`) :
+```python
+def buildCommandLine(self, pluginPath, confFile, inputFile, outputFile):
+    jarName = 'polysquarer.jar'
+    cmds = []
+    cmds.append("java")
+    cmds.append("-jar")
+    cmds.append(pluginPath + '/' + jarName)
+    cmds.append(confFile)
+    cmds.append(inputFile)
+    cmd = " ".join(cmds)
+    return cmd
+```
+
+Cette méthode attend le chemin du plugin, qu'on pourra récupérer avec
+```python
+plugin_path = os.path.dirname(os.path.realpath(__file__))
+```
+
+Le chemin du fichier de paramètres, qu'on lira de l'élément d'interface
+```python
+confFile = self.dlg.lineEdit.text()
+```
+
+Le chemin du shapefile correspondant au layer de polygones sur lequel on souhaite appliquer notre processus. On le récupère de la *comboBox*, en éliminant la partie de la chaîne de caractères parasite grâce à une petite méthode utilitaire (tout ce qui suivra le caractère `|`) :
+```python
+def sanitizePath(self, strPipe):
+    pipe_pos = strPipe.index('|')
+    return strPipe[:pipe_pos]
+```
+
+Puis :
+```python
+selectedLayerIndex = self.dlg.comboBox.currentIndex()
+selectedLayer = layers[selectedLayerIndex]
+layerPath = self.sanitizePath(selectedLayer.dataProvider().dataSourceUri())
+```
