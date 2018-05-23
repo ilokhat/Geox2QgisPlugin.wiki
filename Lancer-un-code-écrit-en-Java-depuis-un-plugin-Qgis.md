@@ -118,7 +118,7 @@ def getLayers(self):
     return layers
 ```
 
-Méthode qui sera appelée dans le `run` avnt d'afficher la boîte de dialogue :
+Méthode qui sera appelée dans le `run` avant d'afficher la boîte de dialogue :
 ```python
     def run(self):
         """Run method that performs all the real work"""
@@ -149,7 +149,8 @@ def buildCommandLine(self, pluginPath, confFile, inputFile, outputFile):
     return cmd
 ```
 
-Cette méthode attend le chemin du plugin, qu'on pourra récupérer avec
+Cette méthode attend le chemin du plugin, car on suppose avoir rangé le jar exécutable dans le dossier du plugin.
+On pourra récupérer ce chemin avec :
 ```python
 plugin_path = os.path.dirname(os.path.realpath(__file__))
 ```
@@ -159,7 +160,7 @@ Le chemin du fichier de paramètres, qu'on lira de l'élément d'interface
 confFile = self.dlg.lineEdit.text()
 ```
 
-Le chemin du shapefile correspondant au layer de polygones sur lequel on souhaite appliquer notre processus. On le récupère de la *comboBox*, en éliminant la partie de la chaîne de caractères parasite grâce à une petite méthode utilitaire (tout ce qui suivra le caractère `|`) :
+Le chemin du shapefile correspondant au layer de polygones sur lequel on souhaite appliquer notre processus. On le récupère de la *comboBox*, en éliminant la partie de la chaîne de caractères parasite grâce à une petite méthode utilitaire (tout ce qui suit le caractère `|`) :
 ```python
 def sanitizePath(self, strPipe):
     pipe_pos = strPipe.index('|')
@@ -171,4 +172,83 @@ Puis :
 selectedLayerIndex = self.dlg.comboBox.currentIndex()
 selectedLayer = layers[selectedLayerIndex]
 layerPath = self.sanitizePath(selectedLayer.dataProvider().dataSourceUri())
+```
+
+Enfin, le chemin du shapefile des résultats, est lui lu du fichier de paramètres.
+Ce fichier au format `cle=valeur` est très facilement parsable en Java, et correspond presque à un fichier facilement parsable en Python. 
+
+Il suffit de lui rajouter un en-tête de section de type `[section]`, ce que l'on fait à la volée dans une petite méthode :
+```python
+import StringIO
+import configparser
+#...
+#...
+def buildCorrectIniFile(self, confFile):
+    config = configparser.ConfigParser()
+    with open(confFile, 'r') as f:
+        cf = '[section]\n' + f.read()
+    cfini = StringIO.StringIO(cf)
+    config.readfp(cfini)
+    return config
+```
+et on peut ensuite récupérer la valeur de la clé `outputShape` avec :
+```python
+config = self.buildCorrectIniFile(confFile)
+outputPath = config.get('section', 'outputShape')
+```
+
+Une fois la ligne de commande correctement construite, il ne reste plus qu'à l'exécuter, ce qu'on fera en utilisant l'objet `QProcess`, en oubliant pas de l'ajouer à la liste d'import
+```python
+from PyQt4.QtCore import QSettings, QTranslator, qVersion, QCoreApplication, QProcess
+#...
+#...
+#...
+cmd = self.buildCommandLine(plugin_path, confFile, layerPath, outputPath)
+process = QProcess(self.iface)
+process.start(cmd)
+process.waitForFinished(timeout)
+```
+On remarquera qu'on passe un paramètre de timeout au process, car par défaut il est à 30s. Ce qui peut ne pas être suffisant pour un gros traitement. 
+
+Ce paramètre est lu du fichier de paramètres comme précédemment, et converti en ms :
+```python
+timeout = float(config.get('section', 'timeout_secs')) * 1000
+```
+
+Enfin, on ajoute le shapefile crée comme une nouvelle couche :
+```python
+from qgis.core import QgsVectorLayer, QgsMapLayerRegistry
+#...
+#...
+resLayer = QgsVectorLayer(outputPath, "result", "ogr")
+QgsMapLayerRegistry.instance().addMapLayers([resLayer,], True)
+```
+
+La méthode `run` qui effectue tout cela, ressemble au final à :
+```python
+    def run(self):
+        """Run method that performs all the real work"""
+        plugin_path = os.path.dirname(os.path.realpath(__file__))
+        layers = self.getLayers()
+        # show the dialog
+        self.dlg.show()
+        # Run the dialog event loop
+        result = self.dlg.exec_()
+        # See if OK was pressed
+        if result:
+            confFile = self.dlg.lineEdit.text()
+            config = self.buildCorrectIniFile(confFile)
+            selectedLayerIndex = self.dlg.comboBox.currentIndex()
+            selectedLayer = layers[selectedLayerIndex]
+            layerPath = self.sanitizePath(selectedLayer.dataProvider().dataSourceUri())
+            outputPath = config.get('section', 'outputShape')
+            timeout = float(config.get('section', 'timeout_secs')) * 1000
+            cmd = self.buildCommandLine(plugin_path, confFile, layerPath, outputPath)
+            print cmd
+            process = QProcess(self.iface)
+            process.start(cmd)
+            process.waitForFinished(timeout)
+            resLayer = QgsVectorLayer(outputPath, "result", "ogr")
+            QgsMapLayerRegistry.instance().addMapLayers([resLayer,], True)
+            process.kill()
 ```
