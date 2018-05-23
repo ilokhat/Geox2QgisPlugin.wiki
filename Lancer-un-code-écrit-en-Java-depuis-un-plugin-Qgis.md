@@ -1,7 +1,7 @@
 Le but de ce tutoriel est de proposer une manière de lancer un traitement codé dans GeOxygene depuis Qgis.
 Pour se faire, on procédera en plusieurs étapes : 
 * Coder la partie Java en faisant en sorte que l'application prenne en entrée un fichier pour lire ses paramètres, et la source en entrée (pour l'exemple, ce sera un shapefile)
-* En faire un Un Jar exécutable
+* En faire un Jar exécutable
 * Écrire un plugin Qgis qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans Qgis
 
 # Côté Java
@@ -55,15 +55,23 @@ Pour se faire, on procédera en plusieurs étapes :
 
 <img src="images/assistant_plugin7.png" width=500 />
 
-À la fin de cet assistant on a donc un template de plugin qui a été créé dans notre répertoire de plugins (par exemple ici, sous une machine Linux, dans `/home/imran/.qgis2/python/plugins`), et qu'on va compléter.
+À la fin de cet assistant on a donc un template de plugin qui a été créé dans notre répertoire de plugins (typiquement pour une machine sous Linux, dans `/home/user/.qgis2/python/plugins`).
 
-## Code python
-
-Le répertoire de notre embryon de plugin ressemble à :
+Le répertoire de cet embryon de plugin ressemble à :
 
 <img src="images/plugin_files.png" width=700 />
 
+Les deux fichiers qui vont nous intéresser sont le fichier python correspondant au module de notre plugin (il s'appelle ici `polygon_squarer.py`), ainsi que le fichier correspondant ayant une extension en `.ui` (ici `polygon_squarer_dialog_base.ui`), qui décrit l'interface visuelle du plugin.
 
-Les deux fichiers qui vont nous intéresser sont le fichier python correspondant au module de notre plugin (dans cet exemple il s'appelle `polygon_squarer.py`), ainsi que le fichier correspondant ayant une extension en `.ui` (ici `polygon_squarer_dialog_base.ui`), qui décrit l'interface visuelle du plugin.
+## Interface du plugin
 
-Ce fichier `.ui` s'ouvre avec le programme QT Designer, depuis lequel nous pourrons ajouter des éléments d'interface :
+Ce fichier `.ui` s'ouvre avec le programme QT Designer, que nous utiliserons pour ajouter des éléments d'interface.
+
+En l'occurence on va ajouter une liste répertoriant les couches ouvertes dans Qgis, et un bouton pour choisir le chemin vers le fichier de paramètres.
+Il suffit de "drag 'n drop" les éléments que l'on souhaite ajouter dans l'interface, ici, une *comboBox*, un champs de texte *lineEdit*, un élément *pushButton*, et des *label*.
+
+<img src="images/qt_designer.png" width=700 />
+
+On notera pour les éléments sur lesquels il y aura à gérer une interaction (comme le *pushButton* ou la *comboBox*), l'*objectName* associé.
+
+## Code python
