@@ -252,3 +252,17 @@ La méthode `run` qui effectue tout cela, ressemble au final à :
             QgsMapLayerRegistry.instance().addMapLayers([resLayer,], True)
             process.kill()
 ```
+
+Finalement, on va compiler le fichier de ressources, ce qui peut se faire en lançant juste la commande :
+```sh
+make
+```
+à la racine du plugin, pour peu que l'outil `pyrcc4` soit déjà installé. Sinon, il est dans les paquets contenant les outils de développement de PyQT4 (typiquement `pyqt4-dev-tools` sous une Debian/Ubuntu).
+
+Il ne reste plus qu'à charger l'extension dans QGIS
+
+<img src="images/install_plugin.png" width=700 />
+
+et l'exécuter !
+
+<img src="images/squared_result.png" width=700 />
