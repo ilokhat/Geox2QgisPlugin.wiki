@@ -4,6 +4,8 @@ Pour se faire, on procédera en plusieurs étapes :
 * En faire un Jar exécutable
 * Écrire un plugin QGIS qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans QGIS
 
+La version de QGIS utilisée est la 2.18 (**LTR**).
+
 # Côté Java
  Pour les besoins du tutoriel, le traitement que l'on va lancer est l'équarissage de polygones (code disponible dans [cartagen](https://github.com/IGNF/CartAGen/blob/master/cartagen-core/src/main/java/fr/ign/cogit/cartagen/algorithms/polygon/SquarePolygonLS.java)).
  
