@@ -237,7 +237,7 @@ config = self.buildCorrectIniFile(confFile)
 outputPath = config.get('section', 'outputShape')
 ```
 
-Une fois la ligne de commande correctement construite, il ne reste plus qu'à l'exécuter, ce qu'on fera en utilisant l'objet `QProcess`, en oubliant pas de l'ajouer à la liste d'import
+Une fois la ligne de commande correctement construite, il ne reste plus qu'à l'exécuter, ce qu'on fera en utilisant l'objet `QProcess`, en oubliant pas de l'ajouter à la liste d'import
 ```python
 from PyQt4.QtCore import QSettings, QTranslator, qVersion, QCoreApplication, QProcess
 #...
