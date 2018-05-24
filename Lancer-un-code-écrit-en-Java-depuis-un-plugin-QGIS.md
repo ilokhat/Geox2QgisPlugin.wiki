@@ -306,3 +306,5 @@ Il ne reste plus qu'à charger l'extension dans QGIS
 et l'exécuter !
 
 <img src="images/squared_result.png" width=700 />
+
+Le code du plugin est disponible dans la partie [resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources) du dépôt.
