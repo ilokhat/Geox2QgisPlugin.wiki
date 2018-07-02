@@ -112,8 +112,10 @@ Les deux fichiers qui vont nous intéresser sont le fichier python correspondant
 ## Interface du plugin
 
 Ce fichier `.ui` s'ouvre avec le programme QT Designer, que nous utiliserons pour ajouter des éléments d'interface.
+Si QGIS est déjà installé sur la machine, il y a de bonnes chances pour que QT Designer le soit aussi.
+Si ce n'est pas le cas, on pourra l'installer à partir des dépôts de sa distribution Linux, ou en le téléchargeant à partir du site [officiel](https://www.qt.io/download-qt-installer?hsCtaTracking=9f6a2170-a938-42df-a8e2-a9f0b1d6cdce%7C6cb0de4f-9bb5-4778-ab02-bfb62735f3e5).
 
-En l'occurence on va ajouter une liste répertoriant les couches ouvertes dans QGIS, et un bouton pour choisir le chemin vers le fichier de paramètres.
+En l’occurrence on va ajouter une liste répertoriant les couches ouvertes dans QGIS, et un bouton pour choisir le chemin vers le fichier de paramètres.
 Il suffit de "drag 'n drop" les éléments que l'on souhaite ajouter dans l'interface, ici, une *comboBox*, un champs de texte *lineEdit*, un élément *pushButton*, et des *label*.
 
 <img src="images/qt_designer.png" width=700 />
