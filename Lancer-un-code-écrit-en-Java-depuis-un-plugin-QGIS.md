@@ -10,6 +10,8 @@ L'ensemble du code est disponible sur [ce dépôt GitHub](https://github.com/ilo
 
 La version de QGIS utilisée est la 2.18 (**LTR**).
 
+Pour la version 3 de QGIS, un certain nombre de choses peuvent être adaptées (merci Mickaël !), voir en dernière partie
+
 # Côté Java
  Pour les besoins du tutoriel, le traitement que l'on va lancer est l'équarissage de polygones (code disponible dans [cartagen](https://github.com/IGNF/CartAGen/blob/master/cartagen-core/src/main/java/fr/ign/cogit/cartagen/algorithms/polygon/SquarePolygonLS.java)).
  
@@ -316,3 +318,36 @@ et l'exécuter !
 <img src="images/squared_result.png" width=700 />
 
 Le code du plugin est disponible dans la partie [resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources) du dépôt.
+
+# QGIS 3
+Les changements sont essentiellement dus aux montées de versions de Python (de la 2 vers la 3) et Qt (de la branche 4 vers la 5). On pourra se référer à ce fichier `polygon_squarer.py` modifié.
+
+Les imports changent : 
+```python
+from PyQt5.QtCore import QSettings, QTranslator, qVersion, QCoreApplication, QProcess
+from PyQt5.QtGui import QIcon
+from PyQt5.QtWidgets import QAction, QFileDialog
+```
+
+La méthode `QFileDialog.getOpenFileName` renvoie désormais un tableau, ce qui fait qu'on modifie  notre méthode `select_output_file(self)` 
+```python
+def select_output_file(self):
+    filename = QFileDialog.getOpenFileName(self.dlg, "Select conf file ","", '*.conf')
+    self.dlg.lineEdit.setText(str(filename[0]))
+```
+
+On pourra aussi modifier la méthode `getLayers` comme suit, en stockant l'objet layer directement dans la comboBox : 
+```python
+def getLayers(self):
+        layers = QgsProject.instance().mapLayers().values()
+        for layer in layers:
+            self.dlg.comboBox.addItem(layer.name(),layer)
+        return layers
+```
+
+Ce qui induit qu'on sélectionne le layer ensuite dans le `run` un peu différemment : 
+```python
+selectedLayer =  self.dlg.comboBox.itemData(selectedLayerIndex)
+```
+
+Enfin, les `print  xxx` ne marchent plus, il faut faire `print(xxx)` !
