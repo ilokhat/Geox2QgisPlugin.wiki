@@ -182,7 +182,7 @@ Méthode qui sera appelée dans le `run` avant d'afficher la boîte de dialogue 
 
 Le coeur de la manoeuvre, consistera à appeler l'interpréteur Java avec les bons paramètres pour lancer le jar exécutable que l'on avait généré auparavant, i.e. quelque chose comme :
 ```sh
-java -jar polysquarer.jar /path/to/param.conf /path/to/polygonLayer.shp
+java -jar /home/imran/.qgis2/python/plugins/PolygonSquarer/polysquarer.jar /home/imran/lspolygon.conf /home/imran/testoss/sample_bati/bati_run.shp
 ```
 
 On écrit une méthode pour construire cette ligne (on suppose que `java` est dans le `PATH`) :
