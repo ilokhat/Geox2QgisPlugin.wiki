@@ -30,7 +30,7 @@ semiRightTol=7
 
 #this is parsed on the python side, QProcess has a default 30s timeout
 timeout_secs=500
-javaPath=c:/ProgramFile/Java/jdk_x_x_x_x/bin
+javaPath="C:\Program Files\Java\jdk1.8.0_111\bin"
 ```
 
 Le code est disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
@@ -196,23 +196,27 @@ Méthode qui sera appelée dans le `run` avant d'afficher la boîte de dialogue 
         # ....
 ```
 
-Le coeur de la manoeuvre, consistera à appeler l'interpréteur Java avec les bons paramètres pour lancer le jar exécutable que l'on avait généré auparavant, i.e. quelque chose comme :
+Le cœur de la manœuvre, consistera à appeler l'interpréteur Java avec les bons paramètres pour lancer le jar exécutable que l'on avait généré auparavant, i.e. quelque chose comme :
 ```sh
 java -jar /home/imran/.qgis2/python/plugins/PolygonSquarer/polysquarer.jar /home/imran/lspolygon.conf /home/imran/testoss/sample_bati/bati_run.shp
 ```
 
-On écrit une méthode pour construire cette ligne (on suppose que `java` est dans le `PATH`) :
+Sous Windows, QProcess ne lit pas la variable d'environnement qui définit le chemin vers l'interpréteur Java, on doit donc le faire figurer dans notre fichier de configuration (typiquement `javaPath="C:\Program Files\Java\jre1.8.0_144\bin"`). Ce paramètre est ignoré sous Linux.
+On écrit une méthode pour construire cette ligne :
 ```python
-def buildCommandLine(self, pluginPath, confFile, inputFile, outputFile):
-    jarName = 'polysquarer.jar'
-    cmds = []
-    cmds.append("java")
-    cmds.append("-jar")
-    cmds.append(pluginPath + '/' + jarName)
-    cmds.append(confFile)
-    cmds.append(inputFile)
-    cmd = " ".join(cmds)
-    return cmd
+    def buildCommandLine(self, pluginPath, confFile, inputFile, outputFile, jPath):
+        jarName = 'polysquarer.jar'
+        javaPath = 'java'
+        if os.name == "nt":
+                javaPath = jPath + '/' + javaPath
+        cmds = []
+        cmds.append(javaPath)
+        cmds.append("-jar")
+        cmds.append(pluginPath + '/' + jarName)
+        cmds.append(confFile)
+        cmds.append(inputFile)
+        cmd = " ".join(cmds)
+        return cmd
 ```
 
 Cette méthode attend le chemin du plugin, car on suppose avoir rangé le jar exécutable dans le dossier du plugin.
@@ -240,6 +244,7 @@ selectedLayer = layers[selectedLayerIndex]
 layerPath = self.sanitizePath(selectedLayer.dataProvider().dataSourceUri())
 ```
 
+
 Enfin, le chemin du shapefile des résultats, est lui lu du fichier de paramètres.
 Ce fichier au format `cle=valeur` est très facilement parsable en Java, et correspond presque à un fichier facilement parsable en Python. 
 
@@ -263,13 +268,18 @@ config = self.buildCorrectIniFile(confFile)
 outputPath = config.get('section', 'outputShape')
 ```
 
+De la même manière, on récupère éventuellement le chemin de l'interpréteur Java sous Windows : 
+```python
+jPath = config.get('section', 'javaPath')
+```
+
 Une fois la ligne de commande correctement construite, il ne reste plus qu'à l'exécuter, ce qu'on fera en utilisant l'objet `QProcess`, en oubliant pas de l'ajouter à la liste d'import
 ```python
 from PyQt4.QtCore import QSettings, QTranslator, qVersion, QCoreApplication, QProcess
 #...
 #...
 #...
-cmd = self.buildCommandLine(plugin_path, confFile, layerPath, outputPath)
+cmd = self.buildCommandLine(plugin_path, confFile, layerPath, outputPath, jPath)
 process = QProcess(self.iface)
 process.start(cmd)
 process.waitForFinished(timeout)
