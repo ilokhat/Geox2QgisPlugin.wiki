@@ -4,6 +4,10 @@ Pour se faire, on procédera en plusieurs étapes :
 * En faire un Jar exécutable
 * Écrire un plugin QGIS qui permette de lancer le code Java sur une couche correspondant à l'entrée du programme, et de visualiser le résultat dans QGIS
 
+L'ensemble du code est disponible sur [ce dépôt GitHub](https://github.com/ilokhat/Geox2QgisPlugin), architecturé comme un projet Maven : 
+ - Le code Java dans [src/main/java](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/java)
+ - le code Python du plugin QGIS dans [src/main/resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources)
+
 La version de QGIS utilisée est la 2.18 (**LTR**).
 
 # Côté Java
