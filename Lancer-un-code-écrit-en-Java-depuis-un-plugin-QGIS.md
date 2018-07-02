@@ -6,7 +6,7 @@ Pour se faire, on procédera en plusieurs étapes :
 
 L'ensemble du code est disponible sur [ce dépôt GitHub](https://github.com/ilokhat/Geox2QgisPlugin), architecturé comme un projet Maven : 
  - Le code Java dans [src/main/java](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/java)
- - le code Python du plugin QGIS dans [src/main/resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources). On peut directement copier le répertoire PolygonSquerer dans le répertoire des plugins de QGIS, il faut juste y mettre le jar exécutable, produit à la section suivante, en le nommant `polysquarer.jar`.
+ - le code Python du plugin QGIS dans [src/main/resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources). On peut directement copier le répertoire PolygonSquarer dans le répertoire des plugins de QGIS, il faut juste y mettre le jar exécutable, produit à la section suivante, en le nommant `polysquarer.jar`.
 
 La version de QGIS utilisée est la 2.18 (**LTR**).
 
