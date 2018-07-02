@@ -320,7 +320,7 @@ et l'exécuter !
 Le code du plugin est disponible dans la partie [resources](https://github.com/ilokhat/Geox2QgisPlugin/tree/master/src/main/resources) du dépôt.
 
 # QGIS 3
-Les changements sont essentiellement dus aux montées de versions de Python (de la 2 vers la 3) et Qt (de la branche 4 vers la 5). On pourra se référer à ce fichier `polygon_squarer.py` modifié.
+Les changements sont essentiellement dus aux montées de versions de Python (de la 2 vers la 3) et Qt (de la branche 4 vers la 5). On pourra se référer à ce fichier `polygon_squarer.py` [modifié](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/resources/polygon_squarer_qgis3_modified.py).
 
 Les imports changent : 
 ```python
