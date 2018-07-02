@@ -15,28 +15,44 @@ Pour la version 3 de QGIS, un certain nombre de choses peuvent être adaptées (
 # Côté Java
  Pour les besoins du tutoriel, le traitement que l'on va lancer est l'équarissage de polygones (code disponible dans [cartagen](https://github.com/IGNF/CartAGen/blob/master/cartagen-core/src/main/java/fr/ign/cogit/cartagen/algorithms/polygon/SquarePolygonLS.java)).
  
- Ce programme prendra en entrée le chemin d'un shapefile de polygones, ainsi qu'un fichier de paramètres pour l'équarissage (sous forme `param=valeur`), et produira en sortie un shapefile de résultats, i.e des polygones équarris.
+Ce programme prendra en entrée le chemin d'un shapefile de polygones, ainsi qu'un fichier de paramètres pour l'équarissage (sous forme `param=valeur`), et produira en sortie un shapefile de résultats, i.e des polygones équarris.
+```
+#least square polygon simplification params
 
- Le code est disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
+# no need for this one, it's read from the qgis layer
+#inputShape=/home/imran/testoss/97666/parcelle_new.shp
 
- On peut créer un jar exécutable très simplement, directement depuis Eclipse. 
+#these are parsed from the java side
+outputShape=/home/imran/testoss/sample_bati_squared/bati_squared2.shp
+rightTol=10
+flatTol=0.11
+semiRightTol=7
 
- On commencera par exécuter le programme depuis Eclipse afin que ce dernier ait une configuration d'exécution déja disponible pour le programme (ce qui aura pour effet d'afficher un message indiquant qu'il manque comme paramètres le fichier de configuration et le shapefile en entrée dans notre cas, mais ce n'est pas important..).
+#this is parsed on the python side, QProcess has a default 30s timeout
+timeout_secs=500
+javaPath=c:/ProgramFile/Java/jdk_x_x_x_x/bin
+```
+
+Le code est disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
+
+On peut créer un jar exécutable très simplement, directement depuis Eclipse. 
+
+On commencera par exécuter le programme depuis Eclipse afin que ce dernier ait une configuration d'exécution déjà disponible pour le programme (ce qui aura pour effet d'afficher un message indiquant qu'il manque comme paramètres le fichier de configuration et le shapefile en entrée dans notre cas, mais ce n'est pas important..).
  
- Puis en faisant un click droit sur notre projet, puis "Export", on sélectionne `Java > Runnable JAR File`.
+Puis en faisant un click droit sur notre projet, puis "Export", on sélectionne `Java > Runnable JAR File`.
 
  <img src="images/eclipse_export.png" width=500 />
 
- Apès avoir fait Next, on choisit le "launch configuration" correspondant à notre précédente exécution. Puis on indique un chemin pour le JAR qui va être généré, et  on choisit "Extract required libraries into generated JAR" pour la partie "Library handling". On termine en cliquant sur Finish.
+Apès avoir fait Next, on choisit le "launch configuration" correspondant à notre précédente exécution. Puis on indique un chemin pour le JAR qui va être généré, et  on choisit "Extract required libraries into generated JAR" pour la partie "Library handling". On termine en cliquant sur Finish.
  
  <img src="images/eclipse_runnablejar.png" width=500 />
 
- Eclipse affichera deux fenêtres pour indiquer qu'on doit faire attention aux licences des librairies qu'on a embarqué, et que le processus a généré des warnings, on fait OK aux deux...
+Eclipse affichera deux fenêtres pour indiquer qu'on doit faire attention aux licences des librairies qu'on a embarqué, et que le processus a généré des warnings, on fait OK aux deux...
 
  <img src="images/eclipse_warning.png" width=250 />
  <img src="images/eclipse_warning2.png" width=250 />
 
- On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
+On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
 
 ### Solution Alternative
 Utiliser Maven, avec le plugin "shade", par exemple quelque chose comme
@@ -86,7 +102,7 @@ suffira à construire le JAR dans le dossier `target` du projet. Il aura pour no
  
  <img src="images/plugin_builder.png" width=500 />
 
- En lançant ce plugin, on a un assistant qui nous permet de remplir des champs correspondant à notre futur plugin (nom de classe, module, auteur, etc..). 
+En lançant ce plugin, on a un assistant qui nous permet de remplir des champs correspondant à notre futur plugin (nom de classe, module, auteur, etc..). 
  L'assistant est relativement explicite, et, moyennant des différences dues aux versions utilisées du plugin, on aura une succession d'écran ressemblant à :
 
  <img src="images/assistant_plugin.png" width=500 />
