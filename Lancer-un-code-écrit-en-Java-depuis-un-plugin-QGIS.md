@@ -35,8 +35,9 @@ javaPath="C:\Program Files\Java\jdk1.8.0_111\bin"
 
 Le code est disponible dans le [dépôt](https://github.com/ilokhat/Geox2QgisPlugin/blob/master/src/main/java/fr/ign/cogit/squarer/process/PolySquarer.java).
 
-On peut créer un jar exécutable très simplement, directement depuis Eclipse. 
+On peut créer un jar exécutable de plusieurs manières :  soit très simplement, directement depuis Eclipse comme présenté ci-après, ou en utilisant Maven (voir un peu plus loin).
 
+### Créer un Jar depuis Eclipse
 On commencera par exécuter le programme depuis Eclipse afin que ce dernier ait une configuration d'exécution déjà disponible pour le programme (ce qui aura pour effet d'afficher un message indiquant qu'il manque comme paramètres le fichier de configuration et le shapefile en entrée dans notre cas, mais ce n'est pas important..).
  
 Puis en faisant un click droit sur notre projet, puis "Export", on sélectionne `Java > Runnable JAR File`.
@@ -54,7 +55,7 @@ Eclipse affichera deux fenêtres pour indiquer qu'on doit faire attention aux li
 
 On obtient donc un fichier Jar exécutable, qu'on peut lancer directement avec une commande comme `java -jar polysquarer.jar param1 param2`.
 
-### Solution Alternative
+### Solution Alternative avec Maven
 Utiliser Maven, avec le plugin "shade", par exemple quelque chose comme
 ```xml
 <plugin>
